@@ -56,6 +56,7 @@ async fn answer(State(seen): State<Seen>, request: Request) -> Response {
         "/private" => ([(header::CACHE_CONTROL, "private, no-store")], Html("<p>Only for you.</p>")).into_response(),
         "/app" | "/broken" => Html("<div id=root></div><script src=app.js></script>").into_response(),
         "/moved" => Redirect::temporary("/prices").into_response(),
+        path if path.starts_with("/to/") => Redirect::temporary(&format!("http://{}/prices", &path[4..])).into_response(),
         "/loop" => Redirect::temporary("/loop").into_response(),
         "/inside" => Redirect::temporary("file:///etc/passwd").into_response(),
         "/image" => ([(header::CONTENT_TYPE, "image/png")], "x").into_response(),
@@ -250,6 +251,18 @@ async fn futures<T, F: Future<Output = T>>(all: impl IntoIterator<Item = F>) -> 
     })
     .await;
     done
+}
+
+#[tokio::test]
+async fn sites_that_lead_to_each_other_do_not_block() {
+    let ((_, one), (_, two)) = (site().await, site().await);
+    let agent = Agent::new(rules(100), None, Duration::from_secs(5)).await;
+    let page = |from: &str, to: &str| json!({"page": format!("{from}/to/{}", to.trim_start_matches("http://"))});
+    let start = Instant::now();
+    for result in futures([agent.use_("page", page(&one, &two)), agent.use_("page", page(&two, &one))]).await {
+        assert!(result.unwrap().contains("Prices"));
+    }
+    assert!(start.elapsed() < Duration::from_secs(3), "{:?}", start.elapsed());
 }
 
 #[tokio::test]

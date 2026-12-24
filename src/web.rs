@@ -163,32 +163,25 @@ impl Web {
             return Err("this server has no browser".into());
         }
         let mut url = asked.clone();
-        let mut turn = self.pace.turn(&site(&url), patience).await?;
+        let turn = self.pace.turn(&site(&url), patience).await?;
         if let Some(page) = saved() {
             return Ok(page); // another caller was quicker
         }
-        let mut plain = None;
-        if !browser {
-            let page = self.plain(&mut url, &mut turn, patience).await?;
-            if !page.thin || self.browser.is_none() {
-                return self.keep(asked, page);
-            }
-            plain = Some(page);
+        if browser {
+            return self.keep(asked, self.rendered(&url, turn).await?);
         }
-        if plain.is_some() {
-            drop(turn);
-            turn = match self.pace.turn(&site(&url), patience).await {
-                Ok(turn) => turn,
-                Err(wait) => {
-                    let page = plain.filter(|page| !page.text.is_empty()).ok_or(wait.clone())?;
-                    return Ok(Arc::new(Page { note: wait.to_string(), ..page }));
-                }
-            };
+        let plain = self.plain(&mut url, turn, patience).await?;
+        if !plain.thin || self.browser.is_none() {
+            return self.keep(asked, plain);
         }
-        match (self.rendered(&url, &mut turn).await, plain) {
-            (Ok(page), _) => self.keep(asked, page),
-            (Err(problem), Some(page)) if !page.text.is_empty() => Ok(Arc::new(Page { note: problem.to_string(), ..page })),
-            (Err(problem), _) => Err(problem),
+        let rendered = match self.pace.turn(&site(&url), patience).await {
+            Ok(turn) => self.rendered(&url, turn).await,
+            Err(wait) => Err(wait.into()),
+        };
+        match rendered {
+            Ok(page) => self.keep(asked, page),
+            Err(problem) if !plain.text.is_empty() => Ok(Arc::new(Page { note: problem.to_string(), ..plain })),
+            Err(problem) => Err(problem),
         }
     }
 
@@ -202,13 +195,14 @@ impl Web {
     }
 
     /// `url` becomes the address that answered.
-    async fn plain(&self, url: &mut Url, turn: &mut Turn, patience: Duration) -> Result<Page, Problem> {
+    async fn plain(&self, url: &mut Url, mut turn: Turn, patience: Duration) -> Result<Page, Problem> {
         for _ in 0..=REDIRECTS {
             self.check(url)?;
             if site(url) != turn.host() {
-                *turn = self.pace.turn(&site(url), patience).await?;
+                drop(turn); // or two sites that lead to each other could wait for each other
+                turn = self.pace.turn(&site(url), patience).await?;
             }
-            self.ask_robots(url, turn).await?;
+            self.ask_robots(url, &mut turn).await?;
             let answer = self.fetcher.get(url).await?;
             let status = answer.status.as_u16();
             if answer.status.is_redirection() && status != 304 {
@@ -238,10 +232,10 @@ impl Web {
         Err("too many redirects".into())
     }
 
-    async fn rendered(&self, url: &Url, turn: &mut Turn) -> Result<Page, Problem> {
+    async fn rendered(&self, url: &Url, mut turn: Turn) -> Result<Page, Problem> {
         let browser = self.browser.as_ref().ok_or("this server has no browser")?;
         self.fetcher.check_name(url).await?;
-        self.ask_robots(url, turn).await?;
+        self.ask_robots(url, &mut turn).await?;
         let got = browser.open(url, self.fetcher.agent()).await?;
         let header = |name: &str| got.headers.iter().find(|(key, _)| key.eq_ignore_ascii_case(name)).and_then(|(_, v)| v.as_str()).unwrap_or_default();
         let end = Url::parse(&got.url).map_err(|_| "the browser ended at an unusable address")?;
@@ -255,7 +249,8 @@ impl Web {
         turn.report(Signal::Fine);
         if site(&end) != turn.host() && self.obey_robots {
             // The browser followed a redirect by itself; what it found is used only if that site agrees.
-            let mut turn = self.pace.turn(&site(&end), Duration::from_secs(10)).await?;
+            drop(turn);
+            turn = self.pace.turn(&site(&end), Duration::from_secs(10)).await?;
             self.ask_robots(&end, &mut turn).await?;
         }
         let mut page = page?;
