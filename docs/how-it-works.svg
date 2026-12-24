@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 714" role="img" aria-labelledby="t d"><title id="t">How polecat-mcp works</title><desc id="d">Set up once: start the containers, connect an agent, ask. On every call the agent sends a question and its token to polecat-mcp. If no copy is saved, polecat-mcp waits for the turn of the site and sends a plain request; Crawl4AI opens the page in a browser only if it needs one. The agent gets a few lines. The pace follows robots.txt, leaves 2 seconds between requests, slows down when asked and rests for 15 minutes after two refusals.</desc><style>svg{--bg:#f6f5ff;--ink:#191b29;--mute:#555869;--card:#ffffff;--edge:#b9bbcc;--fagent:#fdecea;--sagent:#b3261e;--fop:#fff3e0;--sop:#a15c00;--fhost:#e0f2f1;--shost:#00695c;--fgit:#e8eaf6;--sgit:#3949ab;}@media(prefers-color-scheme:dark){svg{--bg:#12131b;--ink:#eeedfa;--mute:#a9abbd;--card:#20212d;--edge:#575969;--fagent:#3a2224;--sagent:#f2b8b5;--fop:#3a2e1c;--sop:#ffcc80;--fhost:#1d3532;--shost:#80cbc4;--fgit:#262a45;--sgit:#bec6ff;}}
+text{fill:var(--ink);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif}
+.h{font-size:19px;font-weight:700}.t{font-size:16px;font-weight:600}.p{font-size:15px}.s{font-size:14px;fill:var(--mute)}.z{font-size:14px;font-weight:700}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}.num{font-size:14px;font-weight:700;fill:var(--card)}.n{fill:var(--ink)}
+.b{stroke-width:2}.c{fill:var(--card);stroke:var(--edge)}.arrow{stroke:var(--ink);stroke-width:2;fill:none;marker-end:url(#a)}.w{fill:var(--ink)}
+.agent{fill:var(--fagent);stroke:var(--sagent)}.zagent{fill:var(--sagent)}.op{fill:var(--fop);stroke:var(--sop)}.zop{fill:var(--sop)}.host{fill:var(--fhost);stroke:var(--shost)}.zhost{fill:var(--shost)}.git{fill:var(--fgit);stroke:var(--sgit)}.zgit{fill:var(--sgit)}</style><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="w" d="M0 0L10 5L0 10z"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="w" d="M0 0L10 5L0 10z"/></marker></defs><rect width="960" height="714" rx="16" style="fill:var(--bg)"/>
+<text class="h" x="20" y="38">Set up once</text>
+<rect class="b op" x="20" y="54" width="290" height="86" rx="12"/><text class="z zop" x="36" y="79">Start</text>
+<text class="t m" x="36" y="104">docker compose up -d</text>
+<text class="s" x="36" y="125">polecat-mcp and Crawl4AI</text>
+<rect class="b op" x="335" y="54" width="290" height="86" rx="12"/><text class="z zop" x="351" y="79">Connect</text>
+<text class="t m" x="351" y="104">claude mcp add … polecat</text>
+<text class="s" x="351" y="125">or any other MCP client</text>
+<rect class="b op" x="650" y="54" width="290" height="86" rx="12"/><text class="z zop" x="666" y="79">Ask</text>
+<text class="t" x="666" y="104">“What does the team plan cost?”</text>
+<text class="s" x="666" y="125">with the address of the page or site</text>
+<path class="arrow" d="M310 97H332"/>
+<path class="arrow" d="M625 97H647"/>
+<text class="h" x="20" y="190">What happens on every call</text>
+<rect class="b agent" x="20" y="206" width="200" height="200" rx="12"/><text class="z zagent" x="36" y="231">AI agent</text>
+<text class="t" x="36" y="256">Asks a question</text>
+<text class="s" x="36" y="277">and reads the answer</text>
+<rect class="b git" x="355" y="206" width="270" height="200" rx="12"/><text class="z zgit" x="371" y="231">polecat-mcp</text>
+<text class="t m" x="371" y="268">page</text>
+<text class="s" x="371" y="288">the sections that answer</text>
+<text class="t m" x="371" y="328">site</text>
+<text class="s" x="371" y="348">one line per page, best first</text>
+<text class="s" x="371" y="386">keeps text in memory, up to 24 h</text>
+<rect class="b host" x="735" y="206" width="205" height="86" rx="12"/><text class="z zhost" x="751" y="231">1st: plain request</text>
+<text class="t" x="751" y="256">The website</text>
+<text class="s" x="751" y="277">enough for most pages</text>
+<rect class="b host" x="735" y="320" width="205" height="86" rx="12"/><text class="z zhost" x="751" y="345">2nd: only if needed</text>
+<text class="t" x="751" y="370">Crawl4AI</text>
+<text class="s" x="751" y="391">a browser runs the scripts</text>
+<path class="arrow" d="M220 260H352"/>
+<circle class="n" cx="286" cy="260" r="13"/><text class="num" x="286" y="265" text-anchor="middle">1</text>
+<text class="s" x="286" y="238" text-anchor="middle">question + token</text>
+<path class="arrow" d="M355 352H223"/>
+<circle class="n" cx="286" cy="352" r="13"/><text class="num" x="286" y="357" text-anchor="middle">4</text>
+<text class="s" x="286" y="382" text-anchor="middle">a few lines</text>
+<path class="arrow" d="M625 249H732"/>
+<circle class="n" cx="678" cy="249" r="13"/><text class="num" x="678" y="254" text-anchor="middle">3</text>
+<path class="arrow" d="M625 363H732"/>
+<circle class="n" cx="678" cy="363" r="13"/><text class="num" x="678" y="368" text-anchor="middle">3</text>
+<text class="s" x="678" y="310" text-anchor="middle">if not saved</text>
+<path class="arrow" d="M490 409V479" marker-start="url(#b)"/>
+<circle class="n" cx="490" cy="444" r="13"/><text class="num" x="490" y="449" text-anchor="middle">2</text>
+<text class="s" x="512" y="449" text-anchor="start">every request to a site waits for its turn</text>
+<rect class="b git" x="20" y="482" width="920" height="184" rx="12"/><text class="z zgit" x="36" y="508">Pace: how sites stay friendly</text>
+<rect class="c" x="36" y="522" width="216" height="128" rx="8"/><text class="t m" x="50" y="548">robots.txt</text><text class="p" x="50" y="574">What is allowed</text><text class="s" x="50" y="595">and how fast, if it says so</text><text class="s" x="50" y="634">asked once a day</text>
+<rect class="c" x="260" y="522" width="216" height="128" rx="8"/><text class="t m" x="274" y="548">2 seconds</text><text class="p" x="274" y="574">Between requests</text><text class="s" x="274" y="595">one at a time to each site</text><text class="s" x="274" y="634">other sites in parallel</text>
+<rect class="c" x="484" y="522" width="216" height="128" rx="8"/><text class="t m" x="498" y="548">429, 503</text><text class="p" x="498" y="574">Slower, please</text><text class="s" x="498" y="595">waits as long as asked</text><text class="s" x="498" y="634">doubles its own pause</text>
+<rect class="c" x="708" y="522" width="216" height="128" rx="8"/><text class="t m" x="722" y="548">403, CAPTCHA</text><text class="p" x="722" y="574">No means no</text><text class="s" x="722" y="595">two in a row: 15 minutes rest</text><text class="s" x="722" y="634">the agent learns why</text>
+<text class="s" x="20" y="694" text-anchor="start">The times and limits are settings. Pages that sites do not want copied are never kept.</text>
+</svg>
