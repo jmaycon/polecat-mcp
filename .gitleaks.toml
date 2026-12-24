@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The made-up token of the tests"
+regexes = ['''^0123456789abcdef$''']

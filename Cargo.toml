@@ -1,0 +1,41 @@
+[package]
+name = "polecat-mcp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+description = "Polite, token-efficient page reading and small site crawls for AI agents over MCP, with Crawl4AI as the browser"
+license = "MIT"
+repository = "https://github.com/jmaycon/polecat-mcp"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+clap = { version = "4", features = ["derive", "env"] }
+encoding_rs = "0.8"
+httpdate = "1"
+ipnet = "2"
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "gzip", "brotli", "json"] }
+# Without the default features, which bring chrono and others that are not used here.
+rmcp = { version = "3.17", default-features = false, features = ["base64", "macros", "server", "transport-streamable-http-server"] }
+schemars = "1"
+scraper = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+
+[profile.release]
+lto = "thin"
+strip = true

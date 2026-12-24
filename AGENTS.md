@@ -1,0 +1,8 @@
+- Run `scripts/test.sh` before every push.
+- Use [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `test:`, `docs:`, `build:`, `chore:`.
+- Tool names, descriptions and answers cost every agent tokens. Keep them short; a test limits their size.
+- Never reach a private address. Keep the check where the address is used, not before.
+- Every request to a site goes through `Pace::turn`. Never add stealth, proxies, CAPTCHA solving or a false user agent.
+- Log the host of a page at most, never its full address, questions, page text or tokens.
+- The image is public. Never put credentials, personal details or paths of a machine in the code, the history or the image.
+- Only the owner runs `just publish`.
